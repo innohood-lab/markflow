@@ -34,8 +34,10 @@ function ensureBetterSqlite3(desktopReq, electronVersion, electronBinaryPath) {
     const bsqReq = createRequire(bsqPkgPath)
     const bsqNodeFile = path.join(bsqDir, 'build', 'Release', 'better_sqlite3.node')
 
+    // better-sqlite3 v13 ships N-API binaries (prebuilds/*.node) that load in Electron as-is,
+    // so the load test below decides; build/Release only exists for older versions.
     let needsPrebuild = !fs.existsSync(bsqNodeFile)
-    if (!needsPrebuild && fs.existsSync(electronBinaryPath)) {
+    if (fs.existsSync(electronBinaryPath)) {
       try {
         childProcess.execFileSync(
           electronBinaryPath,
@@ -45,6 +47,7 @@ function ensureBetterSqlite3(desktopReq, electronVersion, electronBinaryPath) {
             stdio: 'ignore'
           }
         )
+        needsPrebuild = false
       } catch {
         needsPrebuild = true
       }
